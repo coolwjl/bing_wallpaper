@@ -7,9 +7,9 @@
     https://www.bing.com/hp/api/model?mkt=<市场>      主接口，字段齐全
     https://www.bing.com/HPImageArchive.aspx?...      备用接口（主接口失败时回退）
 
-存储结构（按 地区/年/月/日 分类）：
-    <mkt>/<YYYY>/<MM>/<DD>.json
-    例：zh-CN/2026/12/20.json、en-US/2026/12/20.json
+存储结构（统一放在 JSON 目录下，再按 地区/年/月/日 分类）：
+    JSON/<mkt>/<YYYY>/<MM>/<DD>.json
+    例：JSON/zh-CN/2026/12/20.json、JSON/en-US/2026/12/20.json
 
 JSON 字段与原示例仓库保持一致（8 个字段）：
     date / headline / title / description /
@@ -37,16 +37,19 @@ import requests
 # ------------------------- 配置区 -------------------------
 # 要采集的必应市场（国家/地区），可自行增删
 MARKETS = [
-    "zh-CN", "ja-JP", 
-    "en-US", "en-GB", "en-CA", "en-AU",
-    "de-DE", "fr-FR", "it-IT", "es-ES", "pt-BR", "hi-IN",
+    "zh-CN",
+    "en-US", "en-GB", "en-CA",
+    "ja-JP",
+    "de-DE", "fr-FR", "it-IT", "es-ES", "pt-BR",
+    "hi-IN",
 ]
 
 # 使用 cn.bing.com 域名的市场（其余用 www.bing.com，与示例仓库图片域名风格一致）
 CN_MARKETS = {"zh-CN"}
 
-# 数据输出根目录（脚本所在目录）
-OUTPUT_DIR = os.path.dirname(os.path.abspath(__file__))
+# 数据输出根目录：脚本所在目录下的 JSON 文件夹
+# 最终结构：JSON/<市场>/<年>/<月>/<日>.json
+OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "JSON")
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -193,8 +196,9 @@ class BingWallpaper:
             json.dump(result, fp, ensure_ascii=False, indent=4)
 
         # GitHub 网页会把「只有子目录、没有文件」的层级折叠成 a/b/c 一行显示。
-        # 在中间层放占位文件，让它逐级展开：市场 -> 年 -> 月 -> 日.json
+        # 在中间层放占位文件，让它逐级展开：JSON -> 市场 -> 年 -> 月 -> 日.json
         for keep_path in (
+            os.path.join(OUTPUT_DIR, ".gitkeep"),
             os.path.join(OUTPUT_DIR, self.mkt, ".gitkeep"),
             os.path.join(OUTPUT_DIR, self.mkt, year, ".gitkeep"),
         ):
@@ -216,7 +220,9 @@ def main() -> None:
             print(f"[{mkt}] 未获取到数据，跳过")
             continue
         path = bot.save(result)
-        print(f"[{mkt}] 已保存 -> {os.path.relpath(path, OUTPUT_DIR)}")
+        # 相对脚本所在目录显示，路径里带上 JSON 前缀，更直观
+        show_path = os.path.relpath(path, os.path.dirname(os.path.abspath(__file__)))
+        print(f"[{mkt}] 已保存 -> {show_path}")
 
 
 if __name__ == "__main__":
