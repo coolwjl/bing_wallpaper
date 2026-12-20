@@ -185,6 +185,7 @@ class BingWallpaper:
     # ---------- 存储 ----------
     def save(self, result: dict) -> str:
         date = datetime.strptime(result["date"], "%Y-%m-%d")
+        year = date.strftime("%Y")
         dirname = date.strftime("%Y/%m")          # 年/月
         filename = date.strftime("%d") + ".json"  # 日.json
         out_dir = os.path.join(OUTPUT_DIR, self.mkt, dirname)
@@ -192,6 +193,16 @@ class BingWallpaper:
         path = os.path.join(out_dir, filename)
         with open(path, "w", encoding="utf-8") as fp:
             json.dump(result, fp, ensure_ascii=False, indent=4)
+
+        # GitHub 网页会把「只有子目录、没有文件」的层级折叠成 a/b/c 一行显示。
+        # 在中间层放占位文件，让它逐级展开：市场 -> 年 -> 月 -> 日.json
+        for keep_path in (
+            os.path.join(OUTPUT_DIR, self.mkt, ".gitkeep"),
+            os.path.join(OUTPUT_DIR, self.mkt, year, ".gitkeep"),
+        ):
+            if not os.path.exists(keep_path):
+                with open(keep_path, "w", encoding="utf-8") as fp:
+                    fp.write("")
         return path
 
 
