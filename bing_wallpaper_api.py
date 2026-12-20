@@ -37,11 +37,9 @@ import requests
 # ------------------------- 配置区 -------------------------
 # 要采集的必应市场（国家/地区），可自行增删
 MARKETS = [
-    "zh-CN", "zh-TW",
+    "zh-CN", "ja-JP", 
     "en-US", "en-GB", "en-CA", "en-AU",
-    "ja-JP", "ko-KR",
-    "de-DE", "fr-FR", "it-IT", "es-ES", "pt-BR",
-    "ru-RU", "nl-NL", "tr-TR", "hi-IN",
+    "de-DE", "fr-FR", "it-IT", "es-ES", "pt-BR", "hi-IN",
 ]
 
 # 使用 cn.bing.com 域名的市场（其余用 www.bing.com，与示例仓库图片域名风格一致）
