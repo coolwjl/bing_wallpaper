@@ -1,9 +1,9 @@
 name: Update Bing Wallpapers
 
 on:
-  # 必应壁纸约北京时间每天 00:10 更新；UTC 16:10 = 北京 00:10，留 10分钟余量
+  # 必应壁纸约北京时间每天 00:10 更新；UTC 17:00 = 北京 01:00，留 1小时余量
   schedule:
-    - cron: '10 16 * * *'
+    - cron: '0 17 * * *'
   # 支持在 Actions 页面手动触发
   workflow_dispatch:
 
