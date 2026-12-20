@@ -1,9 +1,11 @@
 name: Update Bing Wallpapers
 
 on:
-  # 必应壁纸约北京时间每天 00:10 更新；UTC 17:00 = 北京 01:00，留 1小时余量
+  # GitHub Actions 的 cron 一律按 UTC 解析（非北京时间、非美国时间）
+  # 必应各市场更新时刻(UTC)：加拿大05:00 / 国际·美国08:00 / 日本15:00 / 中国16:00
+  # 中国最晚(UTC16:00=北京次日00:00)，故 UTC16:10=北京00:10 采集，确保所有市场已更新
   schedule:
-    - cron: '0 17 * * *'
+    - cron: '10 16 * * *'
   # 支持在 Actions 页面手动触发
   workflow_dispatch:
 
