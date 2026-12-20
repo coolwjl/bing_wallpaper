@@ -1,0 +1,214 @@
+# -*- coding: utf-8 -*-
+"""
+必应每日一图 · 多国家/地区采集版
+数据源全部使用必应官方 API
+
+数据源（官方）：
+    https://www.bing.com/hp/api/model?mkt=<市场>      主接口，字段齐全
+    https://www.bing.com/HPImageArchive.aspx?...      备用接口（主接口失败时回退）
+
+存储结构（按 地区/年/月/日 分类）：
+    <mkt>/<YYYY>/<MM>/<DD>.json
+    例：zh-CN/2026/12/20.json、en-US/2026/12/20.json
+
+JSON 字段与原示例仓库保持一致（8 个字段）：
+    date / headline / title / description /
+    image_url / image_url_jpg / image_url_uhd / main_text
+
+用法：
+    python bing_wallpaper_api.py            # 采集 MARKETS 中所有市场
+    python bing_wallpaper_api.py en-US ja-JP  # 只采集指定市场
+
+注意：
+    必应会按访问 IP 的市场本地化结果。若运行在中国大陆 IP 上，mkt 参数可能被
+    忽略，导致所有市场拿到同一张中文壁纸；部署到 GitHub Actions（海外 IP）即正常。
+    脚本会检测并打印警告。
+"""
+
+import json
+import os
+import time
+from datetime import datetime
+from urllib.parse import urljoin
+from zoneinfo import ZoneInfo
+
+import requests
+
+# ------------------------- 配置区 -------------------------
+# 要采集的必应市场（国家/地区），可自行增删
+MARKETS = [
+    "zh-CN", "zh-TW",
+    "en-US", "en-GB", "en-CA", "en-AU",
+    "ja-JP", "ko-KR",
+    "de-DE", "fr-FR", "it-IT", "es-ES", "pt-BR",
+    "ru-RU", "nl-NL", "tr-TR", "hi-IN",
+]
+
+# 使用 cn.bing.com 域名的市场（其余用 www.bing.com，与示例仓库图片域名风格一致）
+CN_MARKETS = {"zh-CN"}
+
+# 数据输出根目录（脚本所在目录）
+OUTPUT_DIR = os.path.dirname(os.path.abspath(__file__))
+
+USER_AGENT = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+)
+TIMEOUT = 15
+RETRY = 3
+# ---------------------------------------------------------
+
+
+class BingWallpaper:
+    def __init__(self, mkt: str) -> None:
+        self.mkt = mkt
+        self.base = "https://cn.bing.com/" if mkt in CN_MARKETS else "https://www.bing.com/"
+        self.headers = {
+            "User-Agent": USER_AGENT,
+            "Accept-Language": f"{mkt},en;q=0.8",
+        }
+
+    # ---------- 通用 GET(JSON) ----------
+    def _get_json(self, url: str):
+        for attempt in range(1, RETRY + 1):
+            try:
+                resp = requests.get(url, headers=self.headers, timeout=TIMEOUT)
+                resp.raise_for_status()
+                return resp.json()
+            except Exception as e:
+                print(f"  [{self.mkt}] 请求失败({attempt}/{RETRY}) {url}: {e}")
+                if attempt < RETRY:
+                    time.sleep(2)
+        return None
+
+    # ---------- 官方接口 A：hp/api/model ----------
+    def get_hp_model(self):
+        model_url = f"{self.base}hp/api/model?mkt={self.mkt}&setmkt={self.mkt}"
+        return self._get_json(model_url)
+
+    # ---------- 官方接口 B：HPImageArchive（备用） ----------
+    def get_archive(self):
+        url = (
+            f"{self.base}HPImageArchive.aspx?format=js&idx=0&n=1&mkt={self.mkt}"
+        )
+        return self._get_json(url)
+
+    @staticmethod
+    def _date_from_ssd(ssd: str) -> str:
+        """Ssd: 20261220 -> 2026-12-20"""
+        s = (ssd or "").strip()
+        if len(s) >= 8 and s[:8].isdigit():
+            return f"{s[:4]}-{s[4:6]}-{s[6:8]}"
+        return datetime.now(ZoneInfo("Asia/Shanghai")).strftime("%Y-%m-%d")
+
+    @staticmethod
+    def _img_id_from_url(url: str) -> str:
+        """从 Image.Url 提取图片 ID，用于拼 UHD 地址"""
+        if "?id=" not in url:
+            return ""
+        return url.split("?id=")[-1].split("&")[0].rsplit("_", 1)[0]
+
+    def parse_model(self, data: dict) -> dict:
+        """把官方 model JSON 解析成示例仓库的 8 字段格式"""
+        media = (data.get("MediaContents") or [])
+        if not media:
+            return None
+        item = media[0]
+        ic = item.get("ImageContent") or {}
+        image = ic.get("Image") or {}
+
+        url_webp = urljoin(self.base, image.get("Url", ""))
+        url_jpg = urljoin(self.base, image.get("Wallpaper", image.get("Url", "")))
+
+        img_id = self._img_id_from_url(image.get("Url", ""))
+        url_uhd = (
+            f"https://cn.bing.com/th?id={img_id}_UHD.jpg" if img_id else url_jpg
+        )
+
+        date_str = self._date_from_ssd(item.get("Ssd", ""))
+        quick = ic.get("QuickFact") or {}
+
+        return {
+            "date": date_str,
+            "headline": ic.get("Headline", ""),
+            "title": ic.get("Title", ""),
+            "description": ic.get("Description", ""),
+            "image_url": url_webp,
+            "image_url_jpg": url_jpg,
+            "image_url_uhd": url_uhd,
+            "main_text": quick.get("MainText", ""),
+        }
+
+    def parse_archive(self, data: dict) -> dict:
+        """备用接口解析：该接口字段较少，仅 ImageContent 无 description/main_text"""
+        images = data.get("images") or []
+        if not images:
+            return None
+        im = images[0]
+        urlbase = im.get("urlbase", "")
+        url_webp = urljoin(self.base, im.get("url", ""))
+        url_jpg = f"https://cn.bing.com{urlbase}_1920x1200.jpg" if urlbase else url_webp
+        url_uhd = f"https://cn.bing.com{urlbase}_UHD.jpg" if urlbase else url_webp
+        full = im.get("fullstartdate", "")
+        return {
+            "date": self._date_from_ssd(full[:8]),
+            "headline": im.get("title", ""),
+            "title": im.get("copyright", "").split(" (©")[0],
+            "description": "",
+            "image_url": url_webp,
+            "image_url_jpg": url_jpg,
+            "image_url_uhd": url_uhd,
+            "main_text": "",
+        }
+
+    # ---------- 获取并解析 ----------
+    def get_bing_img(self) -> dict:
+        model = self.get_hp_model()
+        if model and model.get("MediaContents"):
+            # 检测 IP 本地化：若官方返回的市场与请求市场不符，给出警告
+            returned_market = ""
+            try:
+                returned_market = model["MediaContents"][0].get("Market", "")
+            except Exception:
+                pass
+            if returned_market and returned_market.lower() != self.mkt.lower():
+                print(
+                    f"  [{self.mkt}] 警告：官方返回市场为 {returned_market}，"
+                    f"与请求市场不一致（多半是 IP 本地化所致）"
+                )
+            return self.parse_model(model)
+
+        print(f"  [{self.mkt}] 主接口无数据，回退 HPImageArchive")
+        archive = self.get_archive()
+        return self.parse_archive(archive) if archive else None
+
+    # ---------- 存储 ----------
+    def save(self, result: dict) -> str:
+        date = datetime.strptime(result["date"], "%Y-%m-%d")
+        dirname = date.strftime("%Y/%m")          # 年/月
+        filename = date.strftime("%d") + ".json"  # 日.json
+        out_dir = os.path.join(OUTPUT_DIR, self.mkt, dirname)
+        os.makedirs(out_dir, exist_ok=True)
+        path = os.path.join(out_dir, filename)
+        with open(path, "w", encoding="utf-8") as fp:
+            json.dump(result, fp, ensure_ascii=False, indent=4)
+        return path
+
+
+def main() -> None:
+    import sys
+    markets = sys.argv[1:] if len(sys.argv) > 1 else MARKETS
+
+    for mkt in markets:
+        print(f"[{mkt}] 开始采集 ...")
+        bot = BingWallpaper(mkt)
+        result = bot.get_bing_img()
+        if not result:
+            print(f"[{mkt}] 未获取到数据，跳过")
+            continue
+        path = bot.save(result)
+        print(f"[{mkt}] 已保存 -> {os.path.relpath(path, OUTPUT_DIR)}")
+
+
+if __name__ == "__main__":
+    main()
