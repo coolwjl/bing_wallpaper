@@ -4,8 +4,8 @@
 >
 > 多国家/地区版本，数据来自必应官方 API，每天北京时间 00:10 自动更新。
 
-![哈姆诺伊上空的北极光，挪威](https://cn.bing.com/th?id=OHR.Hamnoy_ZH-CN5658619076_1920x1080.webp)
-Today: [哈姆诺伊上空的北极光，挪威](https://cn.bing.com/th?id=OHR.Hamnoy_ZH-CN5658619076_1920x1080.webp) - 温暖极夜
+![梦莲湖，班夫国家公园，加拿大](https://cn.bing.com/th?id=OHR.BNPsunrise_ZH-CN2905271043_1920x1080.webp)
+Today: [梦莲湖，班夫国家公园，加拿大](https://cn.bing.com/th?id=OHR.BNPsunrise_ZH-CN2905271043_1920x1080.webp) - 班夫的美景
 
 ## 接口
 
@@ -86,4 +86,4 @@ https://raw.githubusercontent.com/coolwjl/bing_wallpaper/main/JSON/<mkt>/<year>/
 | urlbase | 图片 URL 基址 |
 | hsh | 图片哈希（32 位） |
 
-UpdateTime：2026-12-20 14:32:59
+UpdateTime：2026-12-21 01:08:09
