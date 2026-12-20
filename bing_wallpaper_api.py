@@ -17,6 +17,9 @@ JSON 字段（在原 8 字段基础上增加 copyright / urlbase / hsh，共 11 
     copyright / urlbase / hsh
     其中 copyright/urlbase/hsh 来自 HPImageArchive 接口
 
+每次采集完成后，用当天 zh-CN 壁纸自动刷新 README.md 顶部的图片、
+Today 行和 UpdateTime，使仓库首页的展示图每天更新。
+
 用法：
     python bing_wallpaper_api.py            # 采集 MARKETS 中所有市场
     python bing_wallpaper_api.py en-US ja-JP  # 只采集指定市场
@@ -29,12 +32,19 @@ JSON 字段（在原 8 字段基础上增加 copyright / urlbase / hsh，共 11 
 
 import json
 import os
+import re
 import time
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urljoin
-from zoneinfo import ZoneInfo
 
 import requests
+
+# 北京时间时区：优先用系统 tzdata，缺失时回退到固定 UTC+8（避免依赖 tzdata 包）
+try:
+    from zoneinfo import ZoneInfo
+    CN_TZ = ZoneInfo("Asia/Shanghai")
+except Exception:
+    CN_TZ = timezone(timedelta(hours=8))
 
 # ------------------------- 配置区 -------------------------
 # 要采集的必应市场（国家/地区），可自行增删
@@ -52,6 +62,10 @@ CN_MARKETS = {"zh-CN"}
 # 数据输出根目录：脚本所在目录下的 JSON 文件夹
 # 最终结构：JSON/<市场>/<年>/<月>/<日>.json
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "JSON")
+
+# 采集完成后用当天 zh-CN 壁纸刷新 README 顶部的图片与文字
+README_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "README.md")
+README_MARKET = "zh-CN"
 
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -102,7 +116,7 @@ class BingWallpaper:
         s = (ssd or "").strip()
         if len(s) >= 8 and s[:8].isdigit():
             return f"{s[:4]}-{s[4:6]}-{s[6:8]}"
-        return datetime.now(ZoneInfo("Asia/Shanghai")).strftime("%Y-%m-%d")
+        return datetime.now(CN_TZ).strftime("%Y-%m-%d")
 
     @staticmethod
     def _img_id_from_url(url: str) -> str:
@@ -227,10 +241,56 @@ class BingWallpaper:
         return path
 
 
+def refresh_readme(result: dict) -> None:
+    """用当天 zh-CN 壁纸刷新 README 顶部的图片、标题与更新时间。
+    只替换固定标记之间的内容，其余部分保持不变。"""
+    if not os.path.exists(README_PATH):
+        print("[README] 未找到 README.md，跳过刷新")
+        return
+
+    with open(README_PATH, "r", encoding="utf-8") as fp:
+        text = fp.read()
+
+    title = result.get("title", "")
+    headline = result.get("headline", "")
+    image_url = result.get("image_url", "")
+    now = datetime.now(CN_TZ).strftime("%Y-%m-%d %H:%M:%S")
+
+    # 图片行
+    text = re.sub(
+        r"^!\[.*?\]\(.*?\)$",
+        f"![{title}]({image_url})",
+        text,
+        count=1,
+        flags=re.M,
+    )
+    # Today 行
+    text = re.sub(
+        r"^Today: .*$",
+        f"Today: [{title}]({image_url}) - {headline}",
+        text,
+        count=1,
+        flags=re.M,
+    )
+    # UpdateTime 行
+    text = re.sub(
+        r"^UpdateTime：.*$",
+        f"UpdateTime：{now}",
+        text,
+        count=1,
+        flags=re.M,
+    )
+
+    with open(README_PATH, "w", encoding="utf-8") as fp:
+        fp.write(text)
+    print("[README] 顶部壁纸与信息已刷新")
+
+
 def main() -> None:
     import sys
     markets = sys.argv[1:] if len(sys.argv) > 1 else MARKETS
 
+    zh_result = None
     for mkt in markets:
         print(f"[{mkt}] 开始采集 ...")
         bot = BingWallpaper(mkt)
@@ -242,6 +302,11 @@ def main() -> None:
         # 相对脚本所在目录显示，路径里带上 JSON 前缀，更直观
         show_path = os.path.relpath(path, os.path.dirname(os.path.abspath(__file__)))
         print(f"[{mkt}] 已保存 -> {show_path}")
+        if mkt == README_MARKET:
+            zh_result = result
+
+    if zh_result:
+        refresh_readme(zh_result)
 
 
 if __name__ == "__main__":
