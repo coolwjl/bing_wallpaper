@@ -11,9 +11,11 @@
     JSON/<mkt>/<YYYY>/<MM>/<DD>.json
     例：JSON/zh-CN/2026/12/20.json、JSON/en-US/2026/12/20.json
 
-JSON 字段与原示例仓库保持一致（8 个字段）：
+JSON 字段（在原 8 字段基础上增加 copyright / urlbase / hsh，共 11 个）：
     date / headline / title / description /
-    image_url / image_url_jpg / image_url_uhd / main_text
+    image_url / image_url_jpg / image_url_uhd / main_text /
+    copyright / urlbase / hsh
+    其中 copyright/urlbase/hsh 来自 HPImageArchive 接口
 
 用法：
     python bing_wallpaper_api.py            # 采集 MARKETS 中所有市场
@@ -109,8 +111,9 @@ class BingWallpaper:
             return ""
         return url.split("?id=")[-1].split("&")[0].rsplit("_", 1)[0]
 
-    def parse_model(self, data: dict) -> dict:
-        """把官方 model JSON 解析成示例仓库的 8 字段格式"""
+    def parse_model(self, data: dict, archive: dict = None) -> dict:
+        """把官方 model JSON 解析成示例仓库的字段格式；
+        archive 用于补充 copyright / urlbase / hsh（这三个字段只在 HPImageArchive 里有）"""
         media = (data.get("MediaContents") or [])
         if not media:
             return None
@@ -129,6 +132,14 @@ class BingWallpaper:
         date_str = self._date_from_ssd(item.get("Ssd", ""))
         quick = ic.get("QuickFact") or {}
 
+        # 从 archive 接口补 copyright / urlbase / hsh；拿不到时用 model 里的信息兜底
+        arch_im = {}
+        if archive and archive.get("images"):
+            arch_im = archive["images"][0]
+        copyright = arch_im.get("copyright", "") or ic.get("Copyright", "")
+        urlbase = arch_im.get("urlbase", "") or (f"/th?id={img_id}" if img_id else "")
+        hsh = arch_im.get("hsh", "")
+
         return {
             "date": date_str,
             "headline": ic.get("Headline", ""),
@@ -138,6 +149,9 @@ class BingWallpaper:
             "image_url_jpg": url_jpg,
             "image_url_uhd": url_uhd,
             "main_text": quick.get("MainText", ""),
+            "copyright": copyright,
+            "urlbase": urlbase,
+            "hsh": hsh,
         }
 
     def parse_archive(self, data: dict) -> dict:
@@ -160,6 +174,9 @@ class BingWallpaper:
             "image_url_jpg": url_jpg,
             "image_url_uhd": url_uhd,
             "main_text": "",
+            "copyright": im.get("copyright", ""),
+            "urlbase": urlbase,
+            "hsh": im.get("hsh", ""),
         }
 
     # ---------- 获取并解析 ----------
@@ -177,7 +194,9 @@ class BingWallpaper:
                     f"  [{self.mkt}] 警告：官方返回市场为 {returned_market}，"
                     f"与请求市场不一致（多半是 IP 本地化所致）"
                 )
-            return self.parse_model(model)
+            # 额外请求 archive 接口，补充 copyright / urlbase / hsh
+            archive = self.get_archive()
+            return self.parse_model(model, archive)
 
         print(f"  [{self.mkt}] 主接口无数据，回退 HPImageArchive")
         archive = self.get_archive()
