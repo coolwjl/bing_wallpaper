@@ -1,0 +1,41 @@
+name: Update Bing Wallpapers
+
+on:
+  # 必应壁纸约北京时间每天 00:10 更新；UTC 08:10 = 北京 00:10，留 10分钟余量
+  schedule:
+    - cron: '10 0 * * *'
+  # 支持在 Actions 页面手动触发
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install requests
+
+      - name: Fetch wallpapers
+        run: python bing_wallpaper_api.py
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          if git diff --cached --quiet; then
+            echo "No changes to commit"
+          else
+            git commit -m "Update wallpapers $(date -u +%Y-%m-%d)"
+            git push
+          fi
