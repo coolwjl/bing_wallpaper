@@ -4,8 +4,8 @@
 >
 > 多国家/地区版本，数据来自必应官方 API，每天北京时间 00:10 自动更新。
 
-![梦莲湖，班夫国家公园，加拿大](https://cn.bing.com/th?id=OHR.BNPsunrise_ZH-CN2905271043_1920x1080.webp)
-Today: [梦莲湖，班夫国家公园，加拿大](https://cn.bing.com/th?id=OHR.BNPsunrise_ZH-CN2905271043_1920x1080.webp) - 班夫的美景
+![七孔桥，昆明湖，颐和园，北京，中国](https://cn.bing.com/th?id=OHR.KunmingSolstice_ZH-CN2654615633_1920x1080.webp)
+Today: [七孔桥，昆明湖，颐和园，北京，中国](https://cn.bing.com/th?id=OHR.KunmingSolstice_ZH-CN2654615633_1920x1080.webp) - 最长之夜的金色光芒
 
 ## 接口
 
@@ -86,4 +86,4 @@ https://raw.githubusercontent.com/coolwjl/bing_wallpaper/main/JSON/<mkt>/<year>/
 | urlbase | 图片 URL 基址 |
 | hsh | 图片哈希（32 位） |
 
-UpdateTime：2026-12-21 03:57:31
+UpdateTime：2026-12-22 06:57:57
