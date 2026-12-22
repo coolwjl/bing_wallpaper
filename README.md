@@ -4,8 +4,8 @@
 >
 > 多国家/地区版本，数据来自必应官方 API，每天北京时间 00:10 自动更新。
 
-![七孔桥，昆明湖，颐和园，北京，中国](https://cn.bing.com/th?id=OHR.KunmingSolstice_ZH-CN2654615633_1920x1080.webp)
-Today: [七孔桥，昆明湖，颐和园，北京，中国](https://cn.bing.com/th?id=OHR.KunmingSolstice_ZH-CN2654615633_1920x1080.webp) - 最长之夜的金色光芒
+![穹顶餐厅，爱丁堡，苏格兰](https://cn.bing.com/th?id=OHR.EdinburghHoliday_ZH-CN6209444620_1920x1080.webp)
+Today: [穹顶餐厅，爱丁堡，苏格兰](https://cn.bing.com/th?id=OHR.EdinburghHoliday_ZH-CN6209444620_1920x1080.webp) - 披上璀璨灯饰
 
 ## 接口
 
@@ -86,4 +86,4 @@ https://raw.githubusercontent.com/coolwjl/bing_wallpaper/main/JSON/<mkt>/<year>/
 | urlbase | 图片 URL 基址 |
 | hsh | 图片哈希（32 位） |
 
-UpdateTime：2026-12-22 06:57:57
+UpdateTime：2026-12-23 05:24:14
