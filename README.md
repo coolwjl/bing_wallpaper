@@ -4,8 +4,8 @@
 >
 > 多国家/地区版本，数据来自必应官方 API，每天北京时间 00:10 自动更新。
 
-![圣诞集市上的雪花球，萨尔茨堡，奥地利](https://cn.bing.com/th?id=OHR.SantaStockings_ZH-CN9883648008_1920x1080.webp)
-Today: [圣诞集市上的雪花球，萨尔茨堡，奥地利](https://cn.bing.com/th?id=OHR.SantaStockings_ZH-CN9883648008_1920x1080.webp) - 圣诞节前夜
+![冬日里的驯鹿，拉普兰大区，芬兰](https://cn.bing.com/th?id=OHR.LittleReindeer_ZH-CN2132257653_1920x1080.webp)
+Today: [冬日里的驯鹿，拉普兰大区，芬兰](https://cn.bing.com/th?id=OHR.LittleReindeer_ZH-CN2132257653_1920x1080.webp) - 节日快乐！
 
 ## 接口
 
@@ -86,4 +86,4 @@ https://raw.githubusercontent.com/coolwjl/bing_wallpaper/main/JSON/<mkt>/<year>/
 | urlbase | 图片 URL 基址 |
 | hsh | 图片哈希（32 位） |
 
-UpdateTime：2026-12-24 05:15:05
+UpdateTime：2026-12-25 05:15:42
