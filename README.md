@@ -4,8 +4,8 @@
 >
 > 多国家/地区版本，数据来自必应官方 API，每天北京时间 00:10 自动更新。
 
-![北极光，伊卢利萨特上空，格陵兰岛](https://cn.bing.com/th?id=OHR.GreenlandAurora_ZH-CN4310467098_1920x1080.webp)
-Today: [北极光，伊卢利萨特上空，格陵兰岛](https://cn.bing.com/th?id=OHR.GreenlandAurora_ZH-CN4310467098_1920x1080.webp) - 冰山诞生的地方
+![萨斯巴胡神庙，瓜廖尔堡，中央邦，印度](https://cn.bing.com/th?id=OHR.GwaliorTemple_ZH-CN4486212672_1920x1080.webp)
+Today: [萨斯巴胡神庙，瓜廖尔堡，中央邦，印度](https://cn.bing.com/th?id=OHR.GwaliorTemple_ZH-CN4486212672_1920x1080.webp) - 砂岩上的雕刻
 
 ## 接口
 
@@ -86,4 +86,4 @@ https://raw.githubusercontent.com/coolwjl/bing_wallpaper/main/JSON/<mkt>/<year>/
 | urlbase | 图片 URL 基址 |
 | hsh | 图片哈希（32 位） |
 
-UpdateTime：2026-12-27 04:04:40
+UpdateTime：2026-12-28 04:34:59
