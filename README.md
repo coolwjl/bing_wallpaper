@@ -4,8 +4,8 @@
 >
 > 多国家/地区版本，数据来自必应官方 API，每天北京时间 00:10 自动更新。
 
-![巧克力山，薄荷岛，菲律宾](https://cn.bing.com/th?id=OHR.BoholHills_ZH-CN4967737103_1920x1080.webp)
-Today: [巧克力山，薄荷岛，菲律宾](https://cn.bing.com/th?id=OHR.BoholHills_ZH-CN4967737103_1920x1080.webp) - 初尝巧克力山
+![卡拉肖堡，阿布鲁佐大区，意大利](https://cn.bing.com/th?id=OHR.CastleCalascio_ZH-CN6979266451_1920x1080.webp)
+Today: [卡拉肖堡，阿布鲁佐大区，意大利](https://cn.bing.com/th?id=OHR.CastleCalascio_ZH-CN6979266451_1920x1080.webp) - 云端堡垒
 
 ## 接口
 
@@ -86,4 +86,4 @@ https://raw.githubusercontent.com/coolwjl/bing_wallpaper/main/JSON/<mkt>/<year>/
 | urlbase | 图片 URL 基址 |
 | hsh | 图片哈希（32 位） |
 
-UpdateTime：2026-12-29 08:36:21
+UpdateTime：2026-12-30 06:09:50
