@@ -4,8 +4,8 @@
 >
 > 多国家/地区版本，数据来自必应官方 API，每天北京时间 00:10 自动更新。
 
-![卡拉肖堡，阿布鲁佐大区，意大利](https://cn.bing.com/th?id=OHR.CastleCalascio_ZH-CN6979266451_1920x1080.webp)
-Today: [卡拉肖堡，阿布鲁佐大区，意大利](https://cn.bing.com/th?id=OHR.CastleCalascio_ZH-CN6979266451_1920x1080.webp) - 云端堡垒
+![跨年夜午夜的大本钟，伦敦，英格兰](https://cn.bing.com/th?id=OHR.LondonNYE_ZH-CN5407461757_1920x1080.webp)
+Today: [跨年夜午夜的大本钟，伦敦，英格兰](https://cn.bing.com/th?id=OHR.LondonNYE_ZH-CN5407461757_1920x1080.webp) - 再见，2026！
 
 ## 接口
 
@@ -86,4 +86,4 @@ https://raw.githubusercontent.com/coolwjl/bing_wallpaper/main/JSON/<mkt>/<year>/
 | urlbase | 图片 URL 基址 |
 | hsh | 图片哈希（32 位） |
 
-UpdateTime：2026-12-30 06:09:50
+UpdateTime：2026-12-31 07:40:44
