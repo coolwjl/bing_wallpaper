@@ -4,8 +4,8 @@
 >
 > 多国家/地区版本，数据来自必应官方 API，每天北京时间 00:10 自动更新。
 
-![在树上休息的狮子，塞伦盖蒂国家公园，坦桑尼亚](https://cn.bing.com/th?id=OHR.TreeLions_ZH-CN7162636551_1920x1080.webp)
-Today: [在树上休息的狮子，塞伦盖蒂国家公园，坦桑尼亚](https://cn.bing.com/th?id=OHR.TreeLions_ZH-CN7162636551_1920x1080.webp) - 新年小憩
+![倒映在谢泽里湖群中的勃朗峰山群，夏慕尼，上萨瓦省，法国](https://cn.bing.com/th?id=OHR.BlancMassif_ZH-CN6091760978_1920x1080.webp)
+Today: [倒映在谢泽里湖群中的勃朗峰山群，夏慕尼，上萨瓦省，法国](https://cn.bing.com/th?id=OHR.BlancMassif_ZH-CN6091760978_1920x1080.webp) - 群峰挺立，湖光映照
 
 ## 接口
 
@@ -86,4 +86,4 @@ https://raw.githubusercontent.com/coolwjl/bing_wallpaper/main/JSON/<mkt>/<year>/
 | urlbase | 图片 URL 基址 |
 | hsh | 图片哈希（32 位） |
 
-UpdateTime：2027-01-01 05:50:00
+UpdateTime：2027-01-02 06:10:18
